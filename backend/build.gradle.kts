@@ -22,6 +22,9 @@ extra["springModulithVersion"] = "2.1.0"
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-actuator")
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+	// Spring Boot 4 dividió las auto-configuraciones en módulos: `flyway-core` por sí solo
+	// ya NO activa Flyway. Hace falta el starter.
+	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	implementation("org.springframework.boot:spring-boot-starter-security")
 	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
 	implementation("org.springframework.boot:spring-boot-starter-validation")
@@ -32,6 +35,8 @@ dependencies {
 	compileOnly("org.projectlombok:lombok")
 	developmentOnly("org.springframework.boot:spring-boot-devtools")
 	runtimeOnly("org.postgresql:postgresql")
+	// Desde Flyway 10 el soporte de cada motor vive en su propio módulo
+	runtimeOnly("org.flywaydb:flyway-database-postgresql")
 	runtimeOnly("org.springframework.modulith:spring-modulith-actuator")
 	runtimeOnly("org.springframework.modulith:spring-modulith-observability-core")
 	annotationProcessor("org.projectlombok:lombok")

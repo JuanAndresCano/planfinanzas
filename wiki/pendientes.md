@@ -13,7 +13,6 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 ## Detalle
 
 ### Decisiones de producto/arquitectura pendientes
-- **Herramienta de migraciones de base de datos: Flyway vs. Liquibase** → candidata a ADR-0008. Recomendación analizada 2026-07-27: **Flyway** (Postgres fijo por [[decisiones/0003-postgresql]], SQL plano es conocimiento transferible, control exacto del SQL importa en dominio financiero, rollback está en tier pago en ambas y forward-only es la práctica correcta igual). **Bloquea**: el Event Publication Registry de [[decisiones/0002-spring-modulith]] no funciona sin la tabla `event_publication`.
 - Nombre definitivo del proyecto (candidato: Kalma) — pendiente dominio `.co`/`.app` y antecedentes marcarios SIC. Ver [[overview]].
 - Esqueleto del frontend (Next.js) — todavía no existe `frontend/`.
 - ¿Se agregan reportes adicionales a los cuatro ya definidos en [[modulos/reporting]]?
@@ -28,6 +27,7 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 - ~~Estructura concreta de paquetes dentro de Spring Modulith~~ → resuelto 2026-07-20: API pública en la raíz del paquete de cada módulo + subpaquete `internal/` (convención idiomática de Modulith; la alternativa hexagonal `api/domain/infrastructure` exigiría `@NamedInterface` en cada módulo y pelea con los defaults del framework).
 - ~~Esqueleto inicial del repo~~ → resuelto 2026-07-27: `backend/` con Spring Boot 4.1 + Modulith 2.1 y los 8 módulos; `docker-compose.yml` con Postgres 18 + Keycloak 26.7. Falta `frontend/`.
 - ~~¿Login propio en Next.js o pantalla de Keycloak?~~ → resuelto 2026-07-27: **tema personalizado de Keycloak**. Ver [[modulos/users]].
+- ~~Herramienta de migraciones: Flyway vs. Liquibase~~ → resuelto 2026-07-27: **Flyway**, ver [[decisiones/0008-flyway]]. Implementado; el Event Publication Registry quedó desbloqueado.
 
 ### Preguntas abiertas por módulo/entidad
 - [[modulos/users]]: configurar SMTP en el realm para que el reset de contraseña (RF-US-04) entregue correos de verdad.
@@ -39,7 +39,6 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 - [[entidades/user]]: ¿hace falta una tabla de extensión de perfil propia además de Keycloak, y qué campos, si alguno?
 
 ### Tareas para la próxima sesión
-- Escribir **ADR-0008 (Flyway)** y la primera migración, que debe crear la tabla `event_publication` para dejar funcional el Event Publication Registry.
 - Agregar el cliente `planfinanzas-dev-cli` al realm de desarrollo (con password grant habilitado) para poder probar la API con curl/Postman antes de que exista el frontend. **Nunca** habilitar password grant en `planfinanzas-frontend`.
 - Montar el pipeline de CI en GitHub Actions con triggers por ruta (`paths:`), para no correr tests de frontend cuando solo cambia el backend.
 - Resolver las preguntas abiertas de requisitos funcionales pendientes (gasto recurrente, alertas de crédito, exportar reportes, audit log visible al usuario).
@@ -48,6 +47,7 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 - ~~Ingest de las 6 ADRs de `docs/adr/` a `decisiones/`~~ → hecho 2026-07-13.
 - ~~Ingest de `docs/requisitos-funcionales.md`~~ → hecho 2026-07-13 (integrado como sección "Requerimientos funcionales" en cada página de `modulos/`).
 - ~~Configuración inicial de Keycloak (realm, clients, roles)~~ → hecho 2026-07-27, como import declarativo versionado en `docker/keycloak/realms/kalma-realm.json`.
+- ~~ADR-0008 (Flyway) + primera migración~~ → hecho 2026-07-27. `V1__create_event_publication.sql` aplicada y verificada contra el Postgres local.
 
 ## Relaciones
 - Overview: [[overview]]

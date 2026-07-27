@@ -35,9 +35,9 @@ Autenticación con roles, ingresos opcionales multi-fuente, gastos categorizados
 
 | Pieza | Estado |
 |---|---|
-| Documentación y decisiones | 7 ADRs registradas; spec y requisitos funcionales cerrados en borrador |
+| Documentación y decisiones | 8 ADRs registradas; spec y requisitos funcionales cerrados en borrador |
 | `backend/` | Esqueleto en pie: Spring Boot 4.1 + Modulith 2.1 sobre Java 25, los 8 módulos declarados y sus límites verificados automáticamente. Sin lógica de negocio todavía |
-| Base de datos | PostgreSQL 18 en Docker. **Sin migraciones versionadas aún** — bloquea el Event Publication Registry |
+| Base de datos | PostgreSQL 18 en Docker, con migraciones versionadas vía Flyway ([[decisiones/0008-flyway]]). Event Publication Registry funcional |
 | Identidad | Keycloak 26.7 en Docker, realm `kalma` importado declarativamente con roles y clientes |
 | `frontend/` | No existe todavía |
 | Despliegue | No desplegado; VPS aún sin aprovisionar |
@@ -45,7 +45,7 @@ Autenticación con roles, ingresos opcionales multi-fuente, gastos categorizados
 ## Relaciones
 - Módulos: [[modulos/users]], [[modulos/income]], [[modulos/expenses]], [[modulos/credits]], [[modulos/investments]], [[modulos/banking]], [[modulos/compliance]], [[modulos/reporting]]
 - Glosario: [[glosario]]
-- Decisiones: [[decisiones/0001-monolito-modular]], [[decisiones/0002-spring-modulith]], [[decisiones/0003-postgresql]], [[decisiones/0004-vps-autogestionado]], [[decisiones/0005-monorepo]], [[decisiones/0006-keycloak]], [[decisiones/0007-modelo-de-ramas]]
+- Decisiones: [[decisiones/0001-monolito-modular]], [[decisiones/0002-spring-modulith]], [[decisiones/0003-postgresql]], [[decisiones/0004-vps-autogestionado]], [[decisiones/0005-monorepo]], [[decisiones/0006-keycloak]], [[decisiones/0007-modelo-de-ramas]], [[decisiones/0008-flyway]]
 - Pendientes: [[pendientes]]
 
 ## Preguntas abiertas / pendientes
