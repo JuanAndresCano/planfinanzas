@@ -130,3 +130,22 @@ Hallazgo técnico que vale conservar: en el import de realm de Keycloak, declara
 `realmRoles` explícitos en un usuario **omite** el compuesto `default-roles-kalma`,
 dejándolo sin `view-profile`/`manage-account` — el login funciona pero la API de cuenta
 devuelve 401. Detectado reproduciendo el error en el navegador, no leyendo la config.
+
+## [2026-07-27] ingest | ADR-0008 (Flyway) + primera migración
+
+Página creada: `decisiones/0008-flyway.md`. Actualizados: `index.md`, `overview.md`
+(migraciones y Registry ahora funcionales), `pendientes.md` (cerrado el ítem bloqueante).
+
+Dos trampas encontradas al implementarlo, ambas documentadas en la página de la decisión
+porque no son obvias y cuestan tiempo:
+
+1. **Spring Boot 4 dividió las auto-configuraciones en módulos separados.** Declarar
+   `org.flywaydb:flyway-core` ya no activa Flyway: la app arranca, no migra nada, y **no
+   emite ningún error** — solo se nota porque la tabla nunca aparece. Requiere
+   `org.springframework.boot:spring-boot-starter-flyway`.
+2. **`serialized_event` debe ser `TEXT`.** El DDL que genera Hibernate desde la entidad de
+   Modulith usa `varchar(255)`, y PostgreSQL rechaza (no trunca) cualquier evento serializado
+   más largo. Comprobado empíricamente antes de escribir la migración.
+
+Verificado end-to-end: `flyway_schema_history` con V1 aplicada, tabla `event_publication`
+creada con `serialized_event` en `text`, índice parcial y check constraint de `status`.
