@@ -1,0 +1,70 @@
+## Stack de desarrollo local: PostgreSQL + Keycloak.
+##
+## NO es la configuración de producción — usa contraseñas por defecto, Keycloak en
+## modo `start-dev` (sin HTTPS) y puertos expuestos al host. Producción se despliega
+## sobre el VPS con el hardening descrito en ADR-0004.
+##
+## Uso:  docker compose up -d
+##       docker compose down          (conserva los datos)
+##       docker compose down -v       (borra los datos)
+
+name: planfinanzas
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: planfinanzas-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-planfinanzas}
+      POSTGRES_USER: ${POSTGRES_USER:-planfinanzas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-planfinanzas}
+      # Consumidas por el script de init para crear la base de Keycloak
+      KEYCLOAK_DB: ${KEYCLOAK_DB:-keycloak}
+      KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER:-keycloak}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      # Postgres 18 movió PGDATA a /var/lib/postgresql/18/docker; el volumen
+      # declarado por la imagen es /var/lib/postgresql (no .../data como en <=17).
+      - postgres-data:/var/lib/postgresql
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-planfinanzas} -d ${POSTGRES_DB:-planfinanzas}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.7.0
+    container_name: planfinanzas-keycloak
+    restart: unless-stopped
+    # start-dev: sin HTTPS ni caché distribuida. Solo desarrollo local.
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/${KEYCLOAK_DB:-keycloak}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-keycloak}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-keycloak}
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      # 8081 en el host para no chocar con el backend Spring Boot (8080)
+      - "${KEYCLOAK_PORT:-8081}:8080"
+    volumes:
+      - ./docker/keycloak/realms:/opt/keycloak/data/import:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      # La imagen de Keycloak no trae curl/wget: se usa /dev/tcp de bash.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '\"status\": \"UP\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  postgres-data:

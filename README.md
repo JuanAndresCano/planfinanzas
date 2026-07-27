@@ -16,7 +16,29 @@ Aplicación de finanzas personales para el mercado colombiano: control de ingres
 
 ## Estado actual
 
-En fase de arquitectura y planeación — todavía no hay código de aplicación (`backend/`, `frontend/`), pero sí una base de decisiones y requerimientos ya cerrada (ver Documentación abajo). Repo recién inicializado.
+Backend con su esqueleto ya en pie: Spring Boot 4 + Spring Modulith con los 8 módulos de negocio y verificación automática de sus límites. Todavía no hay lógica de negocio ni frontend. La base de decisiones y requerimientos está cerrada (ver Documentación abajo).
+
+## Desarrollo local
+
+Requisitos: Docker, y JDK 25 (se recomienda [SDKMAN](https://sdkman.io): `sdk install java 25-tem`).
+
+```bash
+# 1. Levantar PostgreSQL + Keycloak
+docker compose up -d
+
+# 2. Compilar y correr los tests del backend
+cd backend && ./gradlew test
+```
+
+| Servicio | URL | Credenciales |
+|---|---|---|
+| PostgreSQL | `localhost:5432` | `planfinanzas` / `planfinanzas` |
+| Keycloak (consola admin) | http://localhost:8081 | `admin` / `admin` |
+| Realm de la aplicación | http://localhost:8081/realms/kalma | usuarios de prueba: `dev@kalma.local` / `dev`, `admin@kalma.local` / `admin` |
+
+El realm `kalma` se importa automáticamente desde [`docker/keycloak/realms/`](docker/keycloak/realms/) con sus 4 roles y los clientes de backend y frontend ya configurados — no hace falta configurar nada a mano en la consola.
+
+> Estas credenciales son **solo para desarrollo local**. Copiá [`.env.example`](.env.example) a `.env` si querés cambiarlas.
 
 ## Stack tecnológico
 
