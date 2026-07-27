@@ -2,7 +2,7 @@
 tipo: overview
 estado: activo
 fuentes: [docs/especificacion-proyecto.md]
-actualizado: 2026-07-12
+actualizado: 2026-07-27
 ---
 
 # Overview — Kalma (App de Finanzas Personales)
@@ -31,10 +31,22 @@ Autenticación con roles, ingresos opcionales multi-fuente, gastos categorizados
 4. Insights avanzados de gasto (posible ML).
 5. Integración Open Finance / APIs bancarias reales.
 
+## Estado actual (2026-07-27)
+
+| Pieza | Estado |
+|---|---|
+| Documentación y decisiones | 7 ADRs registradas; spec y requisitos funcionales cerrados en borrador |
+| `backend/` | Esqueleto en pie: Spring Boot 4.1 + Modulith 2.1 sobre Java 25, los 8 módulos declarados y sus límites verificados automáticamente. Sin lógica de negocio todavía |
+| Base de datos | PostgreSQL 18 en Docker. **Sin migraciones versionadas aún** — bloquea el Event Publication Registry |
+| Identidad | Keycloak 26.7 en Docker, realm `kalma` importado declarativamente con roles y clientes |
+| `frontend/` | No existe todavía |
+| Despliegue | No desplegado; VPS aún sin aprovisionar |
+
 ## Relaciones
 - Módulos: [[modulos/users]], [[modulos/income]], [[modulos/expenses]], [[modulos/credits]], [[modulos/investments]], [[modulos/banking]], [[modulos/compliance]], [[modulos/reporting]]
 - Glosario: [[glosario]]
-- Decisiones de arquitectura: pendientes — se cargan en el próximo Ingest (las 4 ADRs de `docs/adr/`).
+- Decisiones: [[decisiones/0001-monolito-modular]], [[decisiones/0002-spring-modulith]], [[decisiones/0003-postgresql]], [[decisiones/0004-vps-autogestionado]], [[decisiones/0005-monorepo]], [[decisiones/0006-keycloak]], [[decisiones/0007-modelo-de-ramas]]
+- Pendientes: [[pendientes]]
 
 ## Preguntas abiertas / pendientes
 - Nombre definitivo del proyecto (candidato: Kalma; pendiente dominio `.co`/`.app` y antecedentes marcarios SIC).

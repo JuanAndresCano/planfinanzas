@@ -96,3 +96,37 @@ Página creada: `decisiones/0007-modelo-de-ramas.md`. Enlazada a
 `decisiones/0004-vps-autogestionado` (mismo tema de despliegue continuo). `index.md`
 actualizado. Este es el primer commit del repo — README.md, `.gitignore`, `docs/` y
 `wiki/` completos van juntos a `main`, y de ahí nace `develop` para el trabajo siguiente.
+
+## [2026-07-27] lint | primera pasada de salud sobre la wiki
+
+Resultado: 0 enlaces rotos reales, 0 páginas huérfanas, cobertura completa de módulos y
+entidades. Un hallazgo de fondo: los RF de `modulos/users` describían auth como si la app
+manejara email+contraseña directamente, contradiciendo ADR-0006 (Keycloak). Corregido en
+el ingest del 2026-07-27.
+
+## [2026-07-27] ingest | hito: scaffold del backend + stack de desarrollo local
+
+Fuentes: el código del propio repo (`backend/`, `docker-compose.yml`,
+`docker/keycloak/realms/kalma-realm.json`) — primera vez que se ingiere código y no
+documentos.
+
+Decisiones tomadas y registradas:
+1. Estructura de módulos Modulith: API pública en la raíz del paquete + `internal/`
+   (opción idiomática; la alternativa hexagonal exigiría `@NamedInterface` y pelea con
+   los defaults del framework).
+2. Pantalla de login: **tema personalizado de Keycloak**, no formulario propio contra
+   password grant — las contraseñas nunca pasan por la aplicación.
+3. Migraciones: recomendación de **Flyway** sobre Liquibase, pendiente de formalizar como
+   ADR-0008.
+4. Sin ambiente de staging todavía; la config se inyecta por variables de entorno y nunca
+   varía por rama.
+
+Páginas actualizadas: `modulos/users.md` (estado real del realm, RF ahora marcados como
+cumplidos vía Keycloak, decisión del tema, trampa de `default-roles-kalma`),
+`pendientes.md` (cerradas 4 decisiones, abiertas las de Flyway/staging/dev-cli/SMTP),
+`overview.md` (nueva tabla de estado actual, enlaces a las 7 decisiones).
+
+Hallazgo técnico que vale conservar: en el import de realm de Keycloak, declarar
+`realmRoles` explícitos en un usuario **omite** el compuesto `default-roles-kalma`,
+dejándolo sin `view-profile`/`manage-account` — el login funciona pero la API de cuenta
+devuelve 401. Detectado reproduciendo el error en el navegador, no leyendo la config.
