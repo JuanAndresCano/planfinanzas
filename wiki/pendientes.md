@@ -2,7 +2,7 @@
 tipo: pendientes
 estado: activo
 fuentes: [docs/especificacion-proyecto.md, docs/requisitos-funcionales.md]
-actualizado: 2026-07-13
+actualizado: 2026-07-27
 ---
 
 # Pendientes
@@ -13,20 +13,25 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 ## Detalle
 
 ### Decisiones de producto/arquitectura pendientes
+- **Herramienta de migraciones de base de datos: Flyway vs. Liquibase** → candidata a ADR-0008. Recomendación analizada 2026-07-27: **Flyway** (Postgres fijo por [[decisiones/0003-postgresql]], SQL plano es conocimiento transferible, control exacto del SQL importa en dominio financiero, rollback está en tier pago en ambas y forward-only es la práctica correcta igual). **Bloquea**: el Event Publication Registry de [[decisiones/0002-spring-modulith]] no funciona sin la tabla `event_publication`.
 - Nombre definitivo del proyecto (candidato: Kalma) — pendiente dominio `.co`/`.app` y antecedentes marcarios SIC. Ver [[overview]].
-- Estructura concreta de paquetes dentro de Spring Modulith.
-- Esqueleto inicial del repo (backend + frontend + Postgres en Docker Compose + Keycloak).
+- Esqueleto del frontend (Next.js) — todavía no existe `frontend/`.
 - ¿Se agregan reportes adicionales a los cuatro ya definidos en [[modulos/reporting]]?
 - Selección de proveedor de OCR cuando se aborde esa funcionalidad (Textract, Google Document AI, Tesseract u otro).
 - Diseño detallado de UI/UX.
+- ¿Ambiente de staging aparte? Analizado 2026-07-27: **todavía no** — sin usuarios reales, `develop` + entorno local cumplen. El driver aparece con usuarios en producción. La config ya está lista (variables de entorno, no ramas).
 - ¿Combinar esta wiki con Jira para trackear tareas, o mantener `pendientes.md` como único lugar mientras el proyecto sea de un solo desarrollador? (discutido 2026-07-13 — recomendación: aplazar Jira, sin driver de equipo todavía).
 
 **Resueltas recientemente:**
 - ~~Sistema de permisos: ¿4 roles fijos o `Permission` granular?~~ → resuelto 2026-07-13: no hace falta `Permission`; hogares compartidos se resuelven con un mecanismo de relación/concesión aparte, no con más roles. Ver [[entidades/role]].
 - ~~¿Auth propio, Auth0/Clerk, o Keycloak?~~ → resuelto 2026-07-13: Keycloak autogestionado. Ver [ADR-0006](../docs/adr/0006-keycloak-en-lugar-de-auth0-o-auth-propio.md).
+- ~~Estructura concreta de paquetes dentro de Spring Modulith~~ → resuelto 2026-07-20: API pública en la raíz del paquete de cada módulo + subpaquete `internal/` (convención idiomática de Modulith; la alternativa hexagonal `api/domain/infrastructure` exigiría `@NamedInterface` en cada módulo y pelea con los defaults del framework).
+- ~~Esqueleto inicial del repo~~ → resuelto 2026-07-27: `backend/` con Spring Boot 4.1 + Modulith 2.1 y los 8 módulos; `docker-compose.yml` con Postgres 18 + Keycloak 26.7. Falta `frontend/`.
+- ~~¿Login propio en Next.js o pantalla de Keycloak?~~ → resuelto 2026-07-27: **tema personalizado de Keycloak**. Ver [[modulos/users]].
 
 ### Preguntas abiertas por módulo/entidad
-- [[modulos/users]]: RF-US-04/05 (recuperación de contraseña, edición de perfil) — ¿confirmados para el MVP? Asumido que sí por ser básicos de cualquier auth, pendiente de confirmación explícita.
+- [[modulos/users]]: configurar SMTP en el realm para que el reset de contraseña (RF-US-04) entregue correos de verdad.
+- [[modulos/users]]: construir el tema personalizado de Keycloak con la identidad visual de Kalma (cuando arranque el frontend).
 - [[modulos/expenses]] / [[entidades/expense]]: alcance exacto del flag "recurrente" (RF-EX-06) — **dejado pendiente a propósito**, no resolver todavía.
 - [[modulos/credits]]: ¿notificación de vencimientos de crédito entra al MVP? (RF-CR-06)
 - [[modulos/reporting]]: ¿exportar reportes a PDF/Excel entra al MVP? (RF-RP-07)
@@ -34,13 +39,15 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 - [[entidades/user]]: ¿hace falta una tabla de extensión de perfil propia además de Keycloak, y qué campos, si alguno?
 
 ### Tareas para la próxima sesión
-- Resolver las 5 preguntas abiertas de requisitos funcionales (recuperación de contraseña, gasto recurrente, alertas de crédito, exportar reportes, audit log visible al usuario) — ver arriba, ahora una por una en su página de módulo.
-- Configuración inicial de Keycloak: crear realm `kalma`, clients de backend/frontend, realm roles.
-- Todas las fuentes existentes en `docs/` ya fueron ingeridas — la próxima fuente será lo que se produzca en la siguiente sesión (código, nuevas ADRs, research).
+- Escribir **ADR-0008 (Flyway)** y la primera migración, que debe crear la tabla `event_publication` para dejar funcional el Event Publication Registry.
+- Agregar el cliente `planfinanzas-dev-cli` al realm de desarrollo (con password grant habilitado) para poder probar la API con curl/Postman antes de que exista el frontend. **Nunca** habilitar password grant en `planfinanzas-frontend`.
+- Montar el pipeline de CI en GitHub Actions con triggers por ruta (`paths:`), para no correr tests de frontend cuando solo cambia el backend.
+- Resolver las preguntas abiertas de requisitos funcionales pendientes (gasto recurrente, alertas de crédito, exportar reportes, audit log visible al usuario).
 
 **Completadas recientemente:**
 - ~~Ingest de las 6 ADRs de `docs/adr/` a `decisiones/`~~ → hecho 2026-07-13.
 - ~~Ingest de `docs/requisitos-funcionales.md`~~ → hecho 2026-07-13 (integrado como sección "Requerimientos funcionales" en cada página de `modulos/`).
+- ~~Configuración inicial de Keycloak (realm, clients, roles)~~ → hecho 2026-07-27, como import declarativo versionado en `docker/keycloak/realms/kalma-realm.json`.
 
 ## Relaciones
 - Overview: [[overview]]
