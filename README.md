@@ -36,9 +36,72 @@ cd backend && ./gradlew test
 | Keycloak (consola admin) | http://localhost:8081 | `admin` / `admin` |
 | Realm de la aplicación | http://localhost:8081/realms/kalma | usuarios de prueba: `dev@kalma.local` / `dev`, `admin@kalma.local` / `admin` |
 
-El realm `kalma` se importa automáticamente desde [`docker/keycloak/realms/`](docker/keycloak/realms/) con sus 4 roles y los clientes de backend y frontend ya configurados — no hace falta configurar nada a mano en la consola.
+El realm `kalma` se importa automáticamente desde [`docker/keycloak/realms/`](docker/keycloak/realms/) con sus 4 roles y sus clientes ya configurados — no hace falta configurar nada a mano en la consola.
 
 > Estas credenciales son **solo para desarrollo local**. Copiá [`.env.example`](.env.example) a `.env` si querés cambiarlas.
+
+> **Al editar el realm**: Keycloak importa con estrategia `IGNORE_EXISTING`, así que si el realm ya existe **no vuelve a leer el JSON**. Para aplicar cambios hay que recrear el volumen: `docker compose down -v && docker compose up -d` (se pierden los usuarios creados a mano; los del JSON vuelven solos).
+
+### Obtener un token para probar la API
+
+Mientras no exista el frontend, se puede pedir un token con el cliente
+`planfinanzas-dev-cli`. Las credenciales de prueba son las de la tabla de arriba.
+
+> Correr esto en la terminal de **WSL/Linux**, no en PowerShell: en Windows `curl` es un
+> alias de `Invoke-WebRequest`, con sintaxis distinta, y falla de forma confusa.
+
+```bash
+curl -s -X POST http://localhost:8081/realms/kalma/protocol/openid-connect/token \
+  -d client_id=planfinanzas-dev-cli \
+  -d username=dev@kalma.local \
+  -d password=dev \
+  -d grant_type=password
+```
+
+Para guardarlo en una variable y usarlo contra la API (requiere `jq`:
+`sudo apt install jq`):
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost:8081/realms/kalma/protocol/openid-connect/token \
+  -d client_id=planfinanzas-dev-cli \
+  -d username=dev@kalma.local \
+  -d password=dev \
+  -d grant_type=password | jq -r .access_token)
+
+curl -H "Authorization: Bearer $TOKEN" http://localhost:8080/...
+```
+
+### Alternativa: Postman / Insomnia
+
+Postman maneja OAuth2 nativamente y renueva el token solo, así que es más cómodo que
+`curl` para explorar la API. En la pestaña **Authorization** del request o de la
+colección:
+
+| Campo | Valor |
+|---|---|
+| Type | OAuth 2.0 |
+| Grant type | Password Credentials |
+| Access Token URL | `http://localhost:8081/realms/kalma/protocol/openid-connect/token` |
+| Client ID | `planfinanzas-dev-cli` |
+| Client Secret | *(vacío — es un cliente público)* |
+| Username / Password | los usuarios de prueba de la tabla de arriba |
+
+Con **Get New Access Token** obtenés el token y Postman lo adjunta como header
+`Authorization: Bearer` en cada request de la colección.
+
+> `planfinanzas-dev-cli` existe **únicamente** en este realm de desarrollo. Es el único
+> cliente con *password grant* habilitado, porque ese flujo expone la contraseña en texto
+> plano y OAuth 2.1 lo elimina del estándar. Los usuarios reales entran por
+> `planfinanzas-frontend` con Authorization Code + PKCE, que sigue rechazando password
+> grant a propósito. Este cliente no debe replicarse en el realm de producción.
+
+## Clientes de Keycloak
+
+| Cliente | Tipo | Flujo | Para qué |
+|---|---|---|---|
+| `planfinanzas-backend` | Confidencial, bearer-only | Ninguno — solo valida JWT | La API de Spring Boot como OAuth2 Resource Server |
+| `planfinanzas-frontend` | Público | Authorization Code + PKCE | La web Next.js y, a futuro, la app móvil |
+| `planfinanzas-dev-cli` | Público | Password grant | **Solo desarrollo local**: probar la API con curl/Postman |
 
 ## Stack tecnológico
 

@@ -29,5 +29,12 @@ Se despliega en un **VPS autogestionado**, con preferencia por **Hetzner** sobre
 - Disco cifrado.
 - Backups cifrados, probados periódicamente y almacenados fuera del mismo VPS.
 - PostgreSQL nunca expuesto públicamente (solo accesible desde el backend).
+- **Realm de Keycloak de producción separado del de desarrollo**: sin usuarios sembrados, sin
+  el cliente `planfinanzas-dev-cli` (password grant), y con credenciales inyectadas por
+  variables de entorno o vault en vez de un archivo versionado. El realm de
+  `docker/keycloak/realms/` es exclusivamente para desarrollo local y contiene contraseñas en
+  texto plano.
+- Cambiar todas las credenciales por defecto (`admin`/`admin` de Keycloak,
+  `planfinanzas`/`planfinanzas` de PostgreSQL) por secretos generados.
 - Texto de autorización del `ConsentRecord` debe mencionar explícitamente el almacenamiento en servidores fuera de Colombia.
 - Revisar esta decisión si/cuando las necesidades de escala (alta disponibilidad multi-región, etc.) superen lo razonable de autogestionar.

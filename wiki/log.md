@@ -171,3 +171,40 @@ rama base, así que aplica desde el PR siguiente al que la introdujo.
 Detalle técnico que costó una corrección: las versiones de las GitHub Actions habían
 avanzado más de lo esperado — `checkout` y `upload-artifact` van en **v7**, no en v4/v5.
 Conviene verificarlas contra la API de GitHub en vez de escribirlas de memoria.
+
+## [2026-08-10] ingest | cliente planfinanzas-dev-cli
+
+Fuente: `docker/keycloak/realms/kalma-realm.json`, `README.md`.
+
+Se agregó un tercer cliente al realm de desarrollo, `planfinanzas-dev-cli`, público y con
+password grant habilitado, para poder pedir tokens con curl/Postman mientras no exista el
+frontend. Decisión deliberada: **no** se relajó `planfinanzas-frontend` — se verificó que
+sigue respondiendo `unauthorized_client` al password grant. El cliente nuevo no debe
+replicarse en el realm de producción.
+
+Trampa encontrada, y es la **segunda vez en dos días que aparece el mismo patrón**: la
+columna `description` de los clientes en el esquema de Keycloak es `varchar(255)`, y una
+descripción más larga hizo que el contenedor entrara en **crash loop** con
+`value too long for type character varying(255)`. El error no dice qué campo es, así que
+cuesta ubicarlo — el síntoma visible es Keycloak reiniciándose cada ~20s. Documentado en
+[[modulos/users]] junto con las otras trampas del import.
+
+Lección transferible: cuando un esquema ajeno usa `varchar(255)`, cualquier texto libre que
+uno escriba es una bomba de tiempo. Las justificaciones largas van en el README o la wiki,
+no en campos de configuración.
+
+Páginas actualizadas: `modulos/users.md` (tercer cliente + tres trampas del import),
+`pendientes.md` (cerrado el dev-cli; el siguiente paso pasa a ser el primer módulo de
+negocio, recomendado `banking`).
+
+Riesgo detectado al revisar el texto del PR: se estaban inlineando usuario y contraseña de
+prueba en la descripción. No es una fuga real (ya están en el repo y solo sirven contra
+localhost), pero se quitó igual — dispara escáneres de secretos y normaliza un hábito que
+un día se paga caro con una credencial de verdad. El PR ahora referencia el README.
+
+Eso destapó un riesgo de fondo mayor, anotado como **bloqueante** en `pendientes.md` y
+agregado al checklist pre-producción de [[decisiones/0004-vps-autogestionado]] (y a la ADR
+correspondiente): el archivo del realm versionado contiene contraseñas en texto plano y el
+cliente con password grant. Hoy solo lo protege la documentación; antes de aprovisionar el
+VPS eso tiene que volverse estructural — realm de producción separado, sin usuarios
+sembrados, sin `dev-cli`, con credenciales inyectadas por entorno.

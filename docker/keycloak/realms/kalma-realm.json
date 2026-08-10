@@ -89,6 +89,18 @@
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:3000/*"
       }
+    },
+    {
+      "clientId": "planfinanzas-dev-cli",
+      "name": "Local development CLI",
+      "description": "SOLO DESARROLLO LOCAL: password grant para probar la API con curl/Postman. NO debe existir en produccion.",
+      "enabled": true,
+      "protocol": "openid-connect",
+      "publicClient": true,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false
     }
   ],
   "users": [
