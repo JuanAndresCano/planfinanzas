@@ -39,6 +39,7 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 - [[entidades/user]]: ¿hace falta una tabla de extensión de perfil propia además de Keycloak, y qué campos, si alguno?
 
 ### Tareas para la próxima sesión
+- Migrar el CI a un workflow único que siempre corre (ej. `dorny/paths-filter`) **si y cuando** se active branch protection con required status checks — hoy el filtro por `paths` dejaría los PRs esperando un check que nunca llega. Ver [[decisiones/0005-monorepo]].
 - Agregar el cliente `planfinanzas-dev-cli` al realm de desarrollo (con password grant habilitado) para poder probar la API con curl/Postman antes de que exista el frontend. **Nunca** habilitar password grant en `planfinanzas-frontend`.
 - Montar el pipeline de CI en GitHub Actions con triggers por ruta (`paths:`), para no correr tests de frontend cuando solo cambia el backend.
 - Resolver las preguntas abiertas de requisitos funcionales pendientes (gasto recurrente, alertas de crédito, exportar reportes, audit log visible al usuario).
@@ -48,6 +49,7 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 - ~~Ingest de `docs/requisitos-funcionales.md`~~ → hecho 2026-07-13 (integrado como sección "Requerimientos funcionales" en cada página de `modulos/`).
 - ~~Configuración inicial de Keycloak (realm, clients, roles)~~ → hecho 2026-07-27, como import declarativo versionado en `docker/keycloak/realms/kalma-realm.json`.
 - ~~ADR-0008 (Flyway) + primera migración~~ → hecho 2026-07-27. `V1__create_event_publication.sql` aplicada y verificada contra el Postgres local.
+- ~~Pipeline de CI en GitHub Actions con triggers por ruta~~ → hecho 2026-07-27 (`backend-ci.yml`). Cierra los "A vigilar" de [[decisiones/0005-monorepo]] y [[decisiones/0007-modelo-de-ramas]].
 
 ## Relaciones
 - Overview: [[overview]]

@@ -1,8 +1,8 @@
 ---
 tipo: decision
 estado: activo
-fuentes: [docs/adr/0007-modelo-de-ramas-main-desplegado-y-develop-como-colchon.md]
-actualizado: 2026-07-13
+fuentes: [docs/adr/0007-modelo-de-ramas-main-desplegado-y-develop-como-colchon.md, .github/workflows/backend-ci.yml]
+actualizado: 2026-07-27
 ---
 
 # Decisión: Modelo de ramas — `main` desplegado y `develop` como colchón
@@ -22,7 +22,9 @@ Dos ramas permanentes: `main` (siempre lo desplegado en producción) y `develop`
 
 **Consecuencias positivas**: `main` siempre refleja lo realmente vivo, `develop` da ventana para atrapar bugs de integración, sigue siendo liviano (2 ramas, no 4+ tipos).
 
-**A vigilar**: manejo de hotfixes urgentes aún no formalizado (probablemente rama corta desde `main`, mergeada a `main` y `develop`); CI debe correr en ambas ramas, CD solo desde `main`.
+**A vigilar**: manejo de hotfixes urgentes aún no formalizado (probablemente rama corta desde `main`, mergeada a `main` y `develop`).
+
+**Resuelto parcialmente (2026-07-27)**: el CI ya corre en PRs y pushes hacia **ambas** ramas (`backend-ci.yml`). El CD todavía no existe — cuando se construya, debe dispararse únicamente desde `main`.
 
 ## Relaciones
 - ADR original: `docs/adr/0007-modelo-de-ramas-main-desplegado-y-develop-como-colchon.md`
