@@ -149,3 +149,25 @@ porque no son obvias y cuestan tiempo:
 
 Verificado end-to-end: `flyway_schema_history` con V1 aplicada, tabla `event_publication`
 creada con `serialized_event` en `text`, índice parcial y check constraint de `status`.
+
+## [2026-07-27] ingest | pipeline de CI + plantilla de PR
+
+Fuentes: `.github/workflows/backend-ci.yml`, `.github/PULL_REQUEST_TEMPLATE.md`.
+
+No se creó ADR: el CI no es una decisión arquitectónica nueva, es la **implementación**
+de consecuencias que [[decisiones/0005-monorepo]] y [[decisiones/0007-modelo-de-ramas]]
+ya habían anotado como "A vigilar". Ambas páginas se actualizaron para cerrar ese hilo
+en vez de abrir una decisión paralela.
+
+Páginas actualizadas: `decisiones/0005-monorepo.md` (triggers por ruta implementados +
+trampa de branch protection), `decisiones/0007-modelo-de-ramas.md` (CI en ambas ramas
+hecho; CD sigue pendiente y debe salir solo de `main`), `overview.md` (filas de CI y
+convenciones), `pendientes.md`.
+
+Convención adoptada: los PR siguen la estructura **Context / What has been changed /
+How to test the changes**, forzada por plantilla en vez de por memoria. Se lee desde la
+rama base, así que aplica desde el PR siguiente al que la introdujo.
+
+Detalle técnico que costó una corrección: las versiones de las GitHub Actions habían
+avanzado más de lo esperado — `checkout` y `upload-artifact` van en **v7**, no en v4/v5.
+Conviene verificarlas contra la API de GitHub en vez de escribirlas de memoria.

@@ -40,7 +40,9 @@ Autenticación con roles, ingresos opcionales multi-fuente, gastos categorizados
 | Base de datos | PostgreSQL 18 en Docker, con migraciones versionadas vía Flyway ([[decisiones/0008-flyway]]). Event Publication Registry funcional |
 | Identidad | Keycloak 26.7 en Docker, realm `kalma` importado declarativamente con roles y clientes |
 | `frontend/` | No existe todavía |
-| Despliegue | No desplegado; VPS aún sin aprovisionar |
+| CI | GitHub Actions: build + tests + verificación de límites de Modulith en PRs a `main` y `develop`, filtrado por rutas |
+| Despliegue | No desplegado; VPS aún sin aprovisionar, sin pipeline de CD |
+| Convenciones | Commits y PRs en inglés (conventional commits); plantilla de PR con Context / What has been changed / How to test |
 
 ## Relaciones
 - Módulos: [[modulos/users]], [[modulos/income]], [[modulos/expenses]], [[modulos/credits]], [[modulos/investments]], [[modulos/banking]], [[modulos/compliance]], [[modulos/reporting]]
