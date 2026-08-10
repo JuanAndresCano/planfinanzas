@@ -1,0 +1,66 @@
+name: Backend CI
+
+# Filtrado por rutas: al ser un monorepo (ADR-0005), un cambio que solo toca `docs/`
+# o `wiki/` no debe disparar el build del backend.
+#
+# Ojo a futuro: si se activa branch protection con "required status checks", un
+# workflow filtrado por `paths` que no se dispara deja el PR esperando un check que
+# nunca llega. En ese momento hay que migrar al patrón de un workflow único que
+# siempre corre y decide internamente qué jobs ejecutar (ej. dorny/paths-filter).
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+  pull_request:
+    branches: [main, develop]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/backend-ci.yml'
+
+# Solo lectura: el workflow no necesita escribir nada en el repo.
+permissions:
+  contents: read
+
+# Si se empuja dos veces seguidas al mismo PR, cancela la corrida anterior.
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '25'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      # `build` incluye la compilación, los tests con Testcontainers (los runners de
+      # GitHub traen Docker) y ModularityTests, que verifica los límites entre módulos
+      # de Spring Modulith (ADR-0002). Si alguien rompe un límite, el build falla acá.
+      - name: Build and test
+        run: ./gradlew build --no-daemon
+
+      - name: Upload test report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-report
+          # Ojo: `defaults.run.working-directory` NO aplica a las actions, solo a los
+          # pasos `run`. Esta ruta es relativa a la raíz del workspace.
+          path: backend/build/reports/tests/test/
+          retention-days: 7
