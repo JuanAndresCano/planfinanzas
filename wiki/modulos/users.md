@@ -33,12 +33,20 @@ El realm ya existe como **configuración declarativa versionada** en
 | Realm roles | `user` (por defecto vía `default-roles-kalma`), `admin`, `supervisor`, `support` |
 | Cliente backend | `planfinanzas-backend` — bearer-only, solo valida JWT, no inicia flujos |
 | Cliente frontend | `planfinanzas-frontend` — público, Authorization Code + PKCE (S256) |
+| Cliente dev CLI | `planfinanzas-dev-cli` — público, password grant. **Solo desarrollo local**, no debe replicarse en producción |
 | Protecciones activas | Brute force protection, registro con email como username, reset de contraseña |
 
-> **Trampa conocida**: al declarar `realmRoles` explícitos en un usuario del import, Keycloak
-> **no** le asigna además el compuesto `default-roles-kalma`. Sin él, el usuario carece de
-> `view-profile`/`manage-account` del cliente `account` y la API de cuenta responde 401 aunque
-> el login funcione. Hay que listarlo explícitamente.
+> **Trampas conocidas del import de realm**:
+> 1. Al declarar `realmRoles` explícitos en un usuario, Keycloak **no** le asigna además el
+>    compuesto `default-roles-kalma`. Sin él, el usuario carece de `view-profile`/`manage-account`
+>    del cliente `account` y la API de cuenta responde 401 aunque el login funcione. Hay que
+>    listarlo explícitamente.
+> 2. El campo `description` de un cliente es `varchar(255)` en el esquema de Keycloak. Una
+>    descripción más larga hace que el contenedor **falle al arrancar en loop** con
+>    `value too long for type character varying(255)` — el error no menciona qué campo, así que
+>    cuesta ubicarlo. Las justificaciones largas van en el README, no en el JSON.
+> 3. La estrategia de import es `IGNORE_EXISTING`: si el realm ya existe, el JSON **no se
+>    vuelve a leer**. Aplicar cambios exige `docker compose down -v && docker compose up -d`.
 
 ### Diseño del login
 

@@ -13,6 +13,11 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 ## Detalle
 
 ### Decisiones de producto/arquitectura pendientes
+- **Separar el realm de producción del de desarrollo — BLOQUEANTE antes de aprovisionar el VPS.** Hoy `docker/keycloak/realms/kalma-realm.json` contiene usuarios de prueba con contraseñas en texto plano y el cliente `planfinanzas-dev-cli` con password grant. Si ese archivo se usa tal cual en un servidor público, esas credenciales funcionan de verdad. La mitigación actual es solo documental (notas en README y compose) y eso **no alcanza** para producción. Lo que hace falta:
+  - Realm de producción aparte, **sin** usuarios sembrados y **sin** `planfinanzas-dev-cli`.
+  - Credenciales de admin inyectadas por variables de entorno o un vault, nunca desde un archivo del repo.
+  - Que el `docker-compose.yml` actual quede marcado inequívocamente como solo-desarrollo, y que el despliegue use uno distinto.
+  - Revisar también las credenciales por defecto de PostgreSQL y del admin de Keycloak (`admin`/`admin`) — ver el checklist de [[decisiones/0004-vps-autogestionado]].
 - Nombre definitivo del proyecto (candidato: Kalma) — pendiente dominio `.co`/`.app` y antecedentes marcarios SIC. Ver [[overview]].
 - Esqueleto del frontend (Next.js) — todavía no existe `frontend/`.
 - ¿Se agregan reportes adicionales a los cuatro ya definidos en [[modulos/reporting]]?
@@ -40,7 +45,7 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 
 ### Tareas para la próxima sesión
 - Migrar el CI a un workflow único que siempre corre (ej. `dorny/paths-filter`) **si y cuando** se active branch protection con required status checks — hoy el filtro por `paths` dejaría los PRs esperando un check que nunca llega. Ver [[decisiones/0005-monorepo]].
-- Agregar el cliente `planfinanzas-dev-cli` al realm de desarrollo (con password grant habilitado) para poder probar la API con curl/Postman antes de que exista el frontend. **Nunca** habilitar password grant en `planfinanzas-frontend`.
+- **Primer módulo de negocio con lógica real.** Recomendado empezar por [[modulos/banking]] (catálogos de bancos y productos: CRUD simple) para fijar las convenciones de código —qué va en la API pública, qué en `internal/`, cómo se ven los tests— antes de repetirlas en los otros siete módulos.
 - Montar el pipeline de CI en GitHub Actions con triggers por ruta (`paths:`), para no correr tests de frontend cuando solo cambia el backend.
 - Resolver las preguntas abiertas de requisitos funcionales pendientes (gasto recurrente, alertas de crédito, exportar reportes, audit log visible al usuario).
 
@@ -50,6 +55,7 @@ Vista centralizada de decisiones aplazadas, preguntas abiertas y tareas para la 
 - ~~Configuración inicial de Keycloak (realm, clients, roles)~~ → hecho 2026-07-27, como import declarativo versionado en `docker/keycloak/realms/kalma-realm.json`.
 - ~~ADR-0008 (Flyway) + primera migración~~ → hecho 2026-07-27. `V1__create_event_publication.sql` aplicada y verificada contra el Postgres local.
 - ~~Pipeline de CI en GitHub Actions con triggers por ruta~~ → hecho 2026-07-27 (`backend-ci.yml`). Cierra los "A vigilar" de [[decisiones/0005-monorepo]] y [[decisiones/0007-modelo-de-ramas]].
+- ~~Cliente `planfinanzas-dev-cli` para probar la API con curl~~ → hecho 2026-08-10. Verificado: emite token con los roles correctos, y `planfinanzas-frontend` sigue rechazando password grant.
 
 ## Relaciones
 - Overview: [[overview]]

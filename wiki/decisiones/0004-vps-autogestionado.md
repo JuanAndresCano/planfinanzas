@@ -28,6 +28,8 @@ Despliegue en VPS autogestionado (Hetzner preferido sobre Hostinger), asumiendo 
 - Backups cifrados, probados, fuera del mismo VPS.
 - PostgreSQL nunca expuesto públicamente.
 - Texto de autorización de [[entidades/consent-record]] debe mencionar servidores fuera de Colombia.
+- **Realm de Keycloak de producción separado del de desarrollo** — sin usuarios sembrados, sin el cliente `planfinanzas-dev-cli`, credenciales por variables de entorno o vault. El realm versionado en `docker/keycloak/realms/` tiene contraseñas en texto plano y es solo para local. Ver [[modulos/users]] y [[pendientes]].
+- Cambiar todas las credenciales por defecto (`admin`/`admin` de Keycloak, `planfinanzas`/`planfinanzas` de PostgreSQL) por secretos generados.
 
 ## Relaciones
 - ADR original: `docs/adr/0004-vps-autogestionado-en-lugar-de-cloud-gestionado.md`
